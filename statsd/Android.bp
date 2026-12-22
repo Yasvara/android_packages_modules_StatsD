@@ -233,7 +233,7 @@ cc_library_static {
 // =========
 
 cc_binary {
-    name: "statsd",
+    name: "statsd_cpp_legacy",
     defaults: ["statsd_defaults"],
 
     srcs: ["src/main.cpp"],
@@ -256,11 +256,45 @@ cc_binary {
     },
     stl: "libc++_static",
 
+    runtime_libs: ["libuprobestats_client"],
+    min_sdk_version: "31",
+}
+
+rust_library_rlib {
+    name: "libstatsd_rust",
+    defaults: ["yasvara_hw_rust_defaults"],
+    crate_name: "statsd_rust",
+    srcs: ["rust/src/lib.rs"],
+    rustlibs: ["liblibc"],
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+    ],
     apex_available: [
         "com.android.os.statsd",
         "test_com.android.os.statsd",
     ],
-    runtime_libs: ["libuprobestats_client"],
+    min_sdk_version: "31",
+}
+
+rust_binary {
+    name: "statsd",
+    defaults: ["yasvara_hw_rust_defaults"],
+    crate_name: "statsd",
+    srcs: ["rust/src/main.rs"],
+    prefer_rlib: true,
+    rustlibs: [
+        "libstatsd_rust",
+        "liblibc",
+    ],
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+    ],
+    apex_available: [
+        "com.android.os.statsd",
+        "test_com.android.os.statsd",
+    ],
     min_sdk_version: "31",
 }
 
